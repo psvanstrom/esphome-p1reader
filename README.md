@@ -69,6 +69,46 @@ The circuit is very simple: the 5V TX output on the P1 connector is inverted and
 The schematic shows a 2SC1815 NPN transistor (that's what was on hand); either transistor listed in the parts section works fine.
 ![Wiring Diagram](images/p1reader-barebone-ESP-12F.png)
 
+### Troubleshooting: ESP8266 won't start from the P1 port
+
+Some P1 ports can't supply the current spike when an ESP8266 powers on, so the board only starts if you first power it some other way, such as from a power bank. [@dghoti](https://github.com/dghoti) solved this on a Wemos D1 mini (see [issue #121](https://github.com/psvanstrom/esphome-p1reader/issues/121)) by skipping the radio calibration at power-up, delaying the WiFi start, lowering the WiFi transmit power and adding a 10µF capacitor between 5V and GND. It's not known which of these are strictly needed.
+
+Create a file called `rf_early.h` next to your YAML file:
+
+```cpp
+#pragma once
+#include <Arduino.h>
+extern "C" {
+#include <user_interface.h>
+}
+
+// Runs before the radio is initialised. Option 2 skips most of the RF
+// calibration at power-up and uses the calibration data stored in flash.
+RF_PRE_INIT() {
+  system_phy_set_powerup_option(2);
+}
+```
+
+Then add these settings to your existing `esphome:` and `wifi:` sections:
+
+```yaml
+esphome:
+  includes:
+    - rf_early.h
+  on_boot:
+    priority: -100
+    then:
+      - delay: 15s
+      - wifi.enable:
+
+wifi:
+  enable_on_boot: false   # started by on_boot above
+  output_power: 10.0      # lower this only as far as your WiFi signal allows
+```
+
+> [!NOTE]
+> This is for the ESP8266 only. Skipping the calibration and lowering the transmit power may weaken the WiFi connection, so only use it if you need it.
+
 ### PCBs and enclosures
 
 Community-made boards you can build on:
