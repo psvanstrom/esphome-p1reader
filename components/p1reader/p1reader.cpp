@@ -492,6 +492,7 @@ namespace esphome
                 }
 
                 _parsedMessage.telegramComplete = true;
+                _parseHDLCState = OUTSIDE_FRAME;
             }
         }
 

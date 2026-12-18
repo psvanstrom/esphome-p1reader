@@ -112,7 +112,7 @@ namespace esphome
             // HLDC
             const int8_t OUTSIDE_FRAME = 0;
             const int8_t READING_FRAME = 2;
-            const int8_t FOUND_FRAME = 2;
+            const int8_t FOUND_FRAME = 3;
             
             int8_t _parseHDLCState = OUTSIDE_FRAME;
             uint16_t _messagePos;
